@@ -1,32 +1,34 @@
-"""Toddler's One-Line Negotiation.
+"""Toddler bedtime line entry.
 
-Writes one line (1-120 chars) to entry.txt in MAKEFUN_OUTPUT_DIR
-(fallback /output).
+Writes one stubborn little sentence to entry.txt in the output folder.
 """
 
 import os
+from pathlib import Path
 
-LINE = 'I not sleepy, my eyes just practicing being closed, so one more story for my ears.'
+LINE = "I not sleepy, my eyes just practicing being closed, so one more story for my ears."
+LIMIT = 120
 
 
-def validate(line):
-    if not line.strip():
-        raise ValueError("entry is empty or only whitespace")
-    if "\n" in line or "\r" in line:
-        raise ValueError("entry must be a single line")
-    if not 1 <= len(line) <= 120:
-        raise ValueError("entry must be 1-120 characters, got %d" % len(line))
-    line.encode("utf-8")
-    return line
+def headroom(text):
+    """Characters to spare before the bedtime limit bites."""
+    return LIMIT - len(text)
+
+
+def check(text):
+    if "\n" in text or "\r" in text:
+        raise ValueError("entry must stay on a single line")
+    if headroom(text) < 0:
+        raise ValueError(f"entry is {len(text)} chars, limit is {LIMIT}")
+    if not text.strip():
+        raise ValueError("entry must not be blank")
 
 
 def main():
-    line = validate(LINE.strip())
-    assert 1 <= len(line) <= 120
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
-    os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
-        f.write(line.rstrip() + "\n")
+    check(LINE)
+    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "entry.txt").write_text(LINE + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
